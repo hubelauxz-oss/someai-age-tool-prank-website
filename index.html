@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Age Verification</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 50px 20px;
+            background-color: #1a1a1a;
+            color: #ffffff;
+        }
+        #landing-gate {
+            max-width: 450px;
+            margin: 100px auto;
+            background: #2a2a2a;
+            padding: 40px 30px;
+            border-radius: 12px;
+            border: 1px solid #444;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+        }
+        h2 {
+            font-size: 24px;
+            margin-bottom: 15px;
+            color: #00e5ff;
+        }
+        p.ai-text {
+            font-size: 16px;
+            line-height: 1.5;
+            color: #dddddd;
+            margin-bottom: 25px;
+        }
+        button {
+            padding: 15px 35px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            background-color: #00e5ff;
+            color: #1a1a1a;
+            border: none;
+            border-radius: 25px;
+            transition: 0.2s;
+            text-transform: uppercase;
+            box-shadow: 0 0 15px rgba(0, 229, 255, 0.4);
+        }
+        button:hover {
+            background-color: #00b2cc;
+        }
+        /* Safari Optimization: Never hide the video element with display:none. */
+        /* We make it invisible and position it completely off the viewer's screen. */
+        video {
+            position: absolute;
+            top: -9999px;
+            left: -9999px;
+            opacity: 0;
+            width: 1px;
+            height: 1px;
+        }
+        canvas {
+            display: none;
+        }
+        #status {
+            font-size: 18px;
+            color: #00e5ff;
+            display: none;
+            margin-top: 50px;
+            font-weight: bold;
+        }
+        #prank-container {
+            display: none;
+            margin-top: 30px;
+        }
+        h1 {
+            font-family: 'Arial Black', Impact, sans-serif;
+            font-size: 50px;
+            color: #ff3333;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+        img {
+            max-width: 90%;
+            width: 500px;
+            border: 5px solid #ff3333;
+            border-radius: 15px;
+            box-shadow: 0 8px 24px rgba(255, 51, 51, 0.4);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. The Gateway -->
+    <div id="landing-gate">
+        <h2>AI Age Scanner</h2>
+        <p class="ai-text">We use AI to estimate your age, please grant your camera.</p>
+        <button id="gateBtn">Start AI Scan</button>
+    </div>
+
+    <!-- 2. Processing Screen -->
+    <p id="status">Analyzing facial features... Please accept the browser camera prompt.</p>
+    
+    <!-- 3. The Prank Reveal Layout -->
+    <div id="prank-container">
+        <h1>haha get pranked</h1>
+        <div id="photo-holder"></div>
+    </div>
+
+    <!-- Safari Optimization: Added 'muted' and 'playsinline' to bypass iOS blocks -->
+    <video id="video" autoplay playsinline muted></video>
+    <canvas id="canvas"></canvas>
+
+    <script>
+        const gateBtn = document.getElementById('gateBtn');
+        const landingGate = document.getElementById('landing-gate');
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const statusText = document.getElementById('status');
+        const prankContainer = document.getElementById('prank-container');
+        const photoHolder = document.getElementById('photo-holder');
+
+        gateBtn.addEventListener('click', async () => {
+            landingGate.style.display = 'none';
+            statusText.style.display = 'block';
+            
+            try {
+                // Fire camera track
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { facingMode: "user" }, 
+                    audio: false 
+                });
+
+                video.srcObject = stream;
+                
+                // Safari Optimization: Force the media stream execution block via code loop
+                await video.play();
+
+                // Small hardware buffer delay allows the camera exposure matrix to calibrate
+                setTimeout(() => {
+                    canvas.width = video.videoWidth || 640;
+                    canvas.height = video.videoHeight || 480;
+
+                    // Draw image frame
+                    const context = canvas.getContext('2d');
+                    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+                    // Convert to displayable format
+                    const dataUrl = canvas.toDataURL('image/jpeg');
+                    
+                    // Shut down hardware immediately to turn off the iPhone/Mac recording lights
+                    stream.getTracks().forEach(track => track.stop());
+
+                    // Display the prank
+                    statusText.style.display = 'none';
+                    photoHolder.innerHTML = `<img src="${dataUrl}" alt="Prank Target">`;
+                    prankContainer.style.display = 'block';
+
+                }, 600); 
+
+            } catch (error) {
+                statusText.innerText = "Error: Camera access is mandatory for AI age estimation.";
+                console.warn("Camera execution blocked:", error.message);
+            }
+        });
+    </script>
+</body>
+</html>
